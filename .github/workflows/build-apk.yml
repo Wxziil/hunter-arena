@@ -52,8 +52,21 @@ jobs:
 
       - name: Build APK
         run: |
-          set -o pipefail
-          buildozer android debug 2>&1 | tail -n 80
+          buildozer android debug > build.log 2>&1 || {
+            echo "=== СТРОКИ С ОШИБКАМИ ==="
+            grep -v DEBUG build.log | grep -i -E "error|failed|exception|fatal|no such|not found" | tail -n 40
+            echo "=== КОНЕЦ ЛОГА ДО ДАМПА ПЕРЕМЕННЫХ ==="
+            tail -n 300 build.log | head -n 170
+            exit 1
+          }
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
