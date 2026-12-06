@@ -41,6 +41,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install "cython<3" virtualenv
           pip install git+https://github.com/kivy/buildozer.git
+ 
+      - name: Prepare SDK (first run, may fail)
+        run: buildozer -v android debug || true
+
+      - name: Install Android build-tools
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "platform-tools" "build-tools;34.0.0" "platforms;android-33"
 
       - name: Build APK
         run: buildozer -v android debug
